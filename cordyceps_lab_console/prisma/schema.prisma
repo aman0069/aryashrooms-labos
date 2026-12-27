@@ -1,0 +1,205 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Batch {
+  id                  String   @id @default(cuid())
+  batchCode           String   @unique
+  strain              String   @default("Cordyceps militaris")
+  dateCreated         DateTime @default(now())
+  currentStage        String   @default("Autoclaved")
+  status              String   @default("active")
+  currentLocation     String?
+  jarCount            Int      @default(0)
+  qrToken             String   @unique
+  barcodeValue        String   @unique
+  rack                String?
+  shelf               String?
+  version             Int      @default(1)
+  notes               String?
+  autoclaveActivityId String?  @unique
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  jars                Jar[]
+  activityLogs        ActivityLog[]
+  contaminationEvents ContaminationEvent[]
+  photos              ActivityPhoto[]
+  sensorSnapshots     SensorSnapshot[]
+  auditEvents         AuditEvent[]
+
+  @@index([status, dateCreated, id])
+  @@index([dateCreated, id])
+  @@index([currentLocation])
+}
+
+model Jar {
+  id              String    @id @default(cuid())
+  jarCode         String    @unique
+  batchId         String
+  sequenceNumber  Int
+  autoclaveRunId  String?
+  qrToken         String    @unique
+  status          String    @default("active")
+  currentLocation String?
+  currentStage    String    @default("Autoclaved")
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  movedAt         DateTime?
+  deletedAt       DateTime?
+  retiredBy       String?
+
+  batch               Batch                @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  activityLogs        ActivityLog[]
+  contaminationEvents ContaminationEvent[]
+
+  @@unique([batchId, sequenceNumber])
+  @@index([autoclaveRunId, deletedAt])
+}
+
+model ActivityLog {
+  id               String           @id @default(cuid())
+  type             String
+  processType      String?
+  activityDateTime DateTime         @default(now())
+  timestamp        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  deletedAt        DateTime?
+  deletionReason   String?
+  version          Int              @default(1)
+  description      String
+  operator         String?
+  notes            String?
+  detailsJson      String?
+  durationMinutes  Int?
+  jarCount         Int?
+  googleSyncStatus String           @default("pending")
+  googleSyncError  String?
+  clientRequestId  String?          @unique
+  batchId          String?
+  batch            Batch?           @relation(fields: [batchId], references: [id], onDelete: SetNull)
+  jarId            String?
+  jar              Jar?             @relation(fields: [jarId], references: [id], onDelete: SetNull)
+  photos           ActivityPhoto[]
+  sensorSnapshots  SensorSnapshot[]
+  cultureFlaskLog  CultureFlaskLog?
+
+  auditEvents AuditEvent[]
+
+  @@index([batchId, deletedAt, activityDateTime, id])
+  @@index([jarId, deletedAt])
+  @@index([deletedAt, activityDateTime, id])
+  @@index([deletedAt, operator])
+  @@index([deletedAt, processType, activityDateTime])
+  @@index([updatedAt, id])
+  @@index([activityDateTime])
+  @@index([processType])
+}
+
+model ActivityPhoto {
+  id               String      @id @default(cuid())
+  activityId       String
+  localPath        String
+  originalFilename String
+  mimeType         String
+  data             Bytes?
+  createdAt        DateTime    @default(now())
+  activity         ActivityLog @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  batchId          String?
+  batch            Batch?      @relation(fields: [batchId], references: [id], onDelete: SetNull)
+
+  @@index([activityId])
+  @@index([batchId])
+}
+
+model SensorSnapshot {
+  id                String      @id @default(cuid())
+  activityId        String
+  capturedAt        DateTime    @default(now())
+  roomLocation      String?
+  temperatureC      Float?
+  temperatureStatus String      @default("missing")
+  humidityRh        Float?
+  humidityStatus    String      @default("missing")
+  co2Ppm            Float?
+  co2Status         String      @default("missing")
+  lux               Float?
+  luxStatus         String      @default("missing")
+  source            String      @default("missing")
+  metadataJson      String?
+  activity          ActivityLog @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  batchId           String?
+  batch             Batch?      @relation(fields: [batchId], references: [id], onDelete: SetNull)
+
+  @@index([activityId])
+  @@index([batchId, capturedAt])
+  @@index([capturedAt])
+}
+
+model ContaminationEvent {
+  id                String   @id @default(cuid())
+  batchId           String?
+  batch             Batch?   @relation(fields: [batchId], references: [id])
+  jarId             String?
+  jar               Jar?     @relation(fields: [jarId], references: [id])
+  contaminationType String?
+  notes             String?
+  lostJarCount      Int
+  createdAt         DateTime @default(now())
+}
+
+model CultureFlask {
+  id            String    @id @default(cuid())
+  flaskCode     String    @unique
+  capacityMl    Int       @default(500)
+  strain        String    @default("Cordyceps militaris")
+  sourceCulture String?
+  status        String    @default("Not recorded")
+  preparedAt    DateTime?
+  notes         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  logs CultureFlaskLog[]
+}
+
+model CultureFlaskLog {
+  id         String   @id @default(cuid())
+  flaskId    String
+  activityId String   @unique
+  action     String
+  createdAt  DateTime @default(now())
+
+  flask    CultureFlask @relation(fields: [flaskId], references: [id], onDelete: Cascade)
+  activity ActivityLog  @relation(fields: [activityId], references: [id], onDelete: Cascade)
+
+  @@index([flaskId])
+}
+
+model AuditEvent {
+  id         String       @id @default(cuid())
+  activityId String?
+  activity   ActivityLog? @relation(fields: [activityId], references: [id], onDelete: Restrict)
+  batchId    String?
+  batch      Batch?       @relation(fields: [batchId], references: [id], onDelete: Restrict)
+  action     String
+  operator   String?
+  reason     String?
+  beforeJson String?
+  afterJson  String?
+  createdAt  DateTime     @default(now())
+
+  @@index([activityId, createdAt])
+  @@index([batchId, createdAt])
+}
+
+model KeyValue {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
