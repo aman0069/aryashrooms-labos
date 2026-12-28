@@ -10,6 +10,7 @@ import { RequestValidationError } from './validation'
 import { changeLog } from './corrections'
 import { createLog } from './create-log'
 import { reporting } from './reporting'
+import { reportImport } from './report-import'
 import { workspace } from './workspace'
 import { records } from './records'
 import { backups, writing } from './backups'
@@ -35,6 +36,7 @@ app.get('/api/health', async (_req, res) => {
 app.use('/api', backups, workspace, reporting, records)
 app.use('/api/legacy', legacyRouter)
 app.get('/api/reports/cultivation', cultivationReport)
+app.use('/api/reports/cultivation/import', reportImport)
 app.get('/api/home-assistant/entities', discoverHomeAssistantEntities)
 app.post('/api/activities', writing(createLog))
 app.patch('/api/activities/:id', writing(changeLog))
@@ -55,8 +57,13 @@ app.use((error: unknown, _req: express.Request, res: express.Response, _next: ex
   if (error instanceof Prisma.PrismaClientKnownRequestError && ['P2002', 'P2025', 'P2034'].includes(error.code)) {
     return res.status(409).json({ error: 'Record conflict. Reload and check for a newer submission.' })
   }
-  if (error && typeof error === 'object' && 'status' in error && (error.status === 400 || error.status === 413)) {
-    return res.status(error.status).json({ error: error.status === 400 ? 'Malformed JSON.' : 'Request body exceeds 5 MiB.' })
+  if (error && typeof error === 'object' && 'status' in error) {
+    if (error.status === 415) return res.status(415).json({ error: 'Unsupported request encoding.' })
+    if (error.status === 400) return res.status(400).json({ error: 'Malformed request body.' })
+    if (error.status === 413) {
+      const limit = _req.is('text/csv') ? 'CSV exceeds 16 MiB.' : 'Request body exceeds 5 MiB.'
+      return res.status(413).json({ error: limit })
+    }
   }
   console.error('[api] unexpected request failure', error instanceof Error ? error.name : 'Unknown')
   res.status(500).json({ error: 'Unexpected server error.' })
