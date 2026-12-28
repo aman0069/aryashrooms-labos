@@ -1,6 +1,6 @@
 FROM ghcr.io/home-assistant/base:latest
 
-LABEL io.hass.version="2.0.0" io.hass.type="app" io.hass.arch="amd64|aarch64|armv7"
+LABEL io.hass.version="2.1.0" io.hass.type="app" io.hass.arch="amd64|aarch64|armv7"
 
 RUN apk add --no-cache nodejs npm openssl tzdata && node -e "require('node:sqlite')"
 

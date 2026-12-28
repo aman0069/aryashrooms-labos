@@ -4,7 +4,7 @@ import { activityProcesses, detailText, readDetails, RequestValidationError } fr
 export const preparationProcesses = ['Fill jars with rice', 'Fill jars with nutritional broth']
 const transfer = 'Dark-room to light-room transfer'
 const run = 'Autoclave run'
-const stageProcesses = [run, ...preparationProcesses, 'Cooling observation', 'Inoculation', 'Incubation observation', transfer, 'Harvest']
+export const stageProcesses = [run, ...preparationProcesses, 'Cooling observation', 'Inoculation', 'Incubation observation', transfer, 'Harvest']
 const flaskStatuses: Record<string, string> = {
   'Liquid culture preparation': 'Prepared',
   'Liquid culture inoculation': 'Active',
@@ -13,9 +13,16 @@ const flaskStatuses: Record<string, string> = {
 }
 const historyOrder = [{ activityDateTime: 'desc' }, { timestamp: 'desc' }, { id: 'desc' }] as const
 
+export function initialFlasks() {
+  return Array.from({ length: 46 }, (_, index) => {
+    const number = String(index + 1).padStart(3, '0')
+    return { id: 'culture-flask-' + number, flaskCode: 'LC-' + number }
+  })
+}
+
 // Recalculate only the projection touched by this change, in the same transaction.
 // A backdated correction must never supersede a newer observation.
-export async function refreshStage(tx: Prisma.TransactionClient, log: ActivityLog) {
+export async function refreshStage(tx: Prisma.TransactionClient, log: Pick<ActivityLog, 'id' | 'type' | 'processType' | 'batchId' | 'jarId' | 'notes'>) {
   const { batchId, jarId, id } = log
   const process = log.processType || log.type
   if (!batchId || !stageProcesses.includes(process)) return
@@ -87,7 +94,7 @@ export async function refreshFlask(tx: Prisma.TransactionClient, flaskId: string
 }
 
 // Enforce cross-record invariants on creates, corrections and restores alike.
-export async function checkTotals(tx: Prisma.TransactionClient, log: ActivityLog) {
+export async function checkTotals(tx: Prisma.TransactionClient, log: Pick<ActivityLog, 'id' | 'type' | 'processType' | 'batchId' | 'jarId' | 'detailsJson'>) {
   const { batchId, jarId } = log
   const process = log.processType || log.type
   const details = readDetails(log.detailsJson)

@@ -1,6 +1,6 @@
 {
   "name": "cordyceps-lab-console",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -16,11 +16,13 @@
     "benchmark": "tsx tests/benchmark.ts",
     "test:queue": "tsx tests/queue-browser.ts",
     "db:migrate": "node --import tsx server/migrate.ts",
-    "test:visual": "tsx tests/visual.ts"
+    "test:visual": "tsx tests/visual.ts",
+    "test:import": "tsx tests/report-import.ts"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.0",
     "@prisma/client": "^5.20.0",
+    "csv-parse": "^7.0.3",
     "express": "^4.19.2",
     "jsbarcode": "^3.12.3",
     "lucide-react": "^0.441.0",

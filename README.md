@@ -1,4 +1,4 @@
-# AryaShrooms LabOS · 2.0.0
+# AryaShrooms LabOS · 2.1.0
 
 AryaShrooms LabOS is a local laboratory logbook for Home Assistant OS. It stores confirmed records in SQLite and uses Home Assistant Ingress for access.
 
@@ -17,6 +17,10 @@ https://github.com/aman0069/aryashrooms-labos
 If this repository is private, the standard store cannot fetch it anonymously. An administrator can use Home Assistant's local add-on installation method with the `cordyceps_lab_console/` directory. A local installation also has its own identity.
 
 Install **AryaShrooms LabOS**, start it and check the logs for `LabOS schema 5 ready.` Open the Ingress panel and configure your operator, rooms and sensors in Settings. Each installation uses its own `/data/lab.db` with no public port mapping.
+
+## Cultivation reports
+
+Open **Analytics** to download `cultivation-report.csv`. **Export all CSV** includes all dates. **Export CSV** follows the current filters. To load an existing report, choose **Import CSV → Preview import → Confirm import**. The importer skips matching activity IDs and preserves recorded timestamps and historical sensor readings. See the [CSV guide](docs/CSV.md) for limits and the records a full backup covers.
 
 ## Daily use
 
@@ -49,6 +53,7 @@ npm run test:activities
 npm run test:storage
 npm run test:api
 npm run test:reports
+npm run test:import
 npm run test:queue
 npm run test:visual
 npm run benchmark

@@ -1,4 +1,4 @@
-# AryaShrooms LabOS API · 2.0.0
+# AryaShrooms LabOS API · 2.1.0
 
 The [OpenAPI contract](openapi.yaml) describes the add-on's internal HTTP API. Paths below are relative to the current add-on page. Use `api/` within the authenticated Home Assistant Ingress session. Preserve the proxy prefix and encode query values. The browser client uses `src/api.ts`.
 
@@ -12,7 +12,7 @@ Before adding incremental sync, define a monotonic change cursor covering insert
 
 ## Data contract
 
-- Send JSON with `Content-Type: application/json`. The aggregate request limit is 5 MiB. JSON responses use UTF-8. Binary media and report downloads have their own content types.
+- Send JSON with `Content-Type: application/json`. The JSON request limit is 5 MiB. The two report import endpoints accept raw CSV up to 16 MiB. JSON responses use UTF-8. Binary media and report downloads have their own content types.
 - Treat record `id`, request keys and label tokens as opaque strings. Use record IDs for relations. Codes are display identifiers. A scanned label does not grant access.
 - Send ISO 8601 instants with seconds and an explicit offset or Z. Responses serialize database times in UTC. `activityDateTime` is the event time. `timestamp` is the original save time, also exposed as `createdAt` by the activity list and detail endpoints. `updatedAt` tracks edits. A non-null `deletedAt` marks a record in Trash. Activity and batch versions start at 1.
 - Date filters include `from` and exclude `to`. Convert the start of the following local day separately for daylight saving transitions. The default time zone is Asia/Kolkata. Specify `activityTimeZone` on writes for local batch grouping and `timezone` on reports for printed dates.
@@ -74,6 +74,15 @@ Corrections merge supplied fields into existing details. An empty map retains al
 - Use `format=csv`, `format=export` (JSON array) or `format=print` (HTML) for every matching row. Exports stream in chunks. A concurrent edit can affect later chunks. Pause changes for a fixed reconciliation point or take a SQLite backup.
 - GET `api/home-assistant/entities` returns `{status, entities}` with sensor IDs, friendly names, units and recognized metrics. Missing credentials give `unconfigured` and an empty list.
 - GET `api/environment` reads current mappings. Each room can include temperature in °C, humidity in % RH, CO₂ in ppm and light in lx. Missing or unavailable values are null. The room source can be mixed, so use the per-measure statuses and `metadataJson` for entity IDs, original values and timestamps. Historical snapshots are attached to activities. Display-only derived quantities are not independent measurements.
+
+## Cultivation report transfers
+
+Both endpoints accept an uncompressed UTF-8 body with `Content-Type: text/csv; charset=utf-8`. Send the original file bytes directly. The server accepts up to 5,000 rows and 16 MiB. See the [22-column contract](CSV.md#format-and-limits) and download with GET `api/reports/cultivation?format=csv`.
+
+1. POST `api/reports/cultivation/import/preview` returns a read-only summary and a single-use `token`. The token expires after ten minutes and can be invalidated by a restart or preview cache eviction.
+2. POST `api/reports/cultivation/import/confirm` with the same file and the token in `X-Import-Token`. Optional `X-Import-Actor` is the percent-encoded operator name for audit attribution. The server checks the current plan again, saves the new records atomically and returns the summary. It preserves the recorded activity operators separately.
+
+A summary contains `total`, `added` (proposed or committed), `duplicates` (including Trash), `trashed`, `batches` and `jars` (new only), `flaskLinks`, `snapshots` and `sample` (up to five new rows). Activity IDs identify duplicates. The same ID with different active data, conflicting references, changed plans and stale tokens return 409. Bad CSV returns 400, oversized bodies 413 and unsupported encodings 415. After a lost response, preview the same file again. An already saved activity is skipped even if now in Trash.
 
 ## Workspace, migration and recovery
 

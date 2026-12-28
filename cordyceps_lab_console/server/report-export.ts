@@ -2,24 +2,16 @@ import { pipeline } from 'node:stream/promises'
 import type { Response } from 'express'
 import type { Prisma } from '@prisma/client'
 import { prisma } from './db'
+import { csvHeadings, csvText } from './report-csv'
 import {
   activityMeasurements, addWeights, contaminationProcesses, measuredRow, nextPage, readDetails, reportFields, reportOrder,
   type Filters, type ReportActivity,
 } from './report-data'
 
 function csvCell(value: string | number | null | undefined) {
-  const text = String(value ?? '')
-  // Spreadsheet apps may evaluate formulas when a user opens a CSV file.
-  const safe = typeof value === 'string' && /^[\s\u0000-\u001f]*[=+\-@＝＋－＠]|^[\t\r\n]/u.test(text) ? `'${text}` : text
+  const safe = typeof value === 'string' ? csvText(value) : String(value ?? '')
   return `"${safe.replaceAll('"', '""')}"`
 }
-
-const csvHeadings = [
-  'Activity ID', 'Activity timestamp (UTC)', 'Process', 'Batch ID', 'Batch code', 'Batch strain',
-  'Jar code', 'Flask code', 'Operator', 'Jar count', 'Fresh yield (g)', 'Dry yield (g)',
-  'Description', 'Notes', 'Activity details (JSON)', 'Sensor snapshots (JSON)',
-  'Drying method', 'Quality observation', 'Affected jar count', 'Contamination type', 'Disposition', 'Record saved at (UTC)',
-]
 
 function csvRow(activity: ReportActivity) {
   const process = activity.processType || activity.type

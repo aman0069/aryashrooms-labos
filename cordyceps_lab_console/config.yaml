@@ -1,7 +1,7 @@
 name: "AryaShrooms LabOS"
 url: "https://github.com/aman0069/aryashrooms-labos"
 description: "Local laboratory records, batch traceability, labels and Home Assistant sensor history."
-version: "2.0.0"
+version: "2.1.0"
 slug: "cordyceps_lab_console"
 init: false
 arch:

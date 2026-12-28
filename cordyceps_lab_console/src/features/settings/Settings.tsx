@@ -33,6 +33,12 @@ export default function Settings({ section = 'profile' }: { section?: string }) 
           <a href="#backup" className="panel">
             Backup and restore
           </a>
+          <a href="#import-csv" className="panel">
+            Import CSV
+          </a>
+          <a href="#analytics" className="panel">
+            Export reports
+          </a>
           <a href="#migration" className="panel">
             Import browser data
           </a>

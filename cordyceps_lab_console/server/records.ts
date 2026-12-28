@@ -1,3 +1,4 @@
+import { initialFlasks } from './state'
 import { writing } from './backups'
 import type { Prisma } from '@prisma/client'
 import { Router } from 'express'
@@ -118,11 +119,7 @@ records.get('/culture-flasks', writing(async (req, res, next) => {
     if (await prisma.cultureFlask.count() === 0) {
       await prisma.$transaction(async tx => {
         if (await tx.cultureFlask.count()) return
-        await tx.cultureFlask.createMany({
-          data: Array.from({ length: 46 }, (_, index) => ({
-            id: `culture-flask-${String(index + 1).padStart(3, '0')}`, flaskCode: `LC-${String(index + 1).padStart(3, '0')}`,
-          })),
-        })
+        await tx.cultureFlask.createMany({ data: initialFlasks() })
       })
     }
     res.json(await prisma.cultureFlask.findMany({

@@ -1,4 +1,14 @@
-# AryaShrooms LabOS 2.0.0 verification
+# AryaShrooms LabOS verification
+
+## 2.1.0 cultivation report transfer
+
+The clean install, Prisma client generation, production build, activity, storage, API, report, CSV import, queue and visual suites passed. The OpenAPI 3.1 contract passed Swagger Parser validation. The visual suite passed at all five sizes in both themes. This update keeps SQLite schema 5.
+
+`npm run test:import` uses synthetic records in two disposable installations. It verifies the original 22-column layout, embedded quotes and newlines, distinct zero and missing values, saved times, historical readings, batch and flask links, named jars, repeat imports, Trash, audit history and rollback. It checks conflicting IDs and changes between preview and confirmation. Chromium imports the first installation's export into the second at 360 px and compares both download options with the original bytes.
+
+Set `LABOS_SCREENSHOTS` to a dedicated directory to capture the upload, preview, completion and Analytics screens at two widths during the import test. These tests run against local servers. A Home Assistant device upgrade and Supervisor upload limits remain unverified.
+
+## 2.0.0 baseline
 
 The baseline was add-on 1.6.6 at `0bba0c5`. All records and sensor values in these tests and screenshots come from disposable fixtures. No test used an installed database, credentials from a running installation or live devices.
 
