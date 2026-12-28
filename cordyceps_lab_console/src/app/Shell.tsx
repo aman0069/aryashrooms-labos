@@ -5,6 +5,8 @@ import {
   ChevronRight,
   ClipboardList,
   Ellipsis,
+  Download,
+  Upload,
   House,
   Layers3,
   PanelLeftClose,
@@ -23,7 +25,7 @@ import { usePreference } from './hooks'
 import { Screen, titles, useRoute } from './routes'
 import Dialog from '../components/Dialog'
 import Search from '../components/Search'
-import { request } from '../api'
+import { apiUrl, request } from '../api'
 
 const links = [
   ['home', House],
@@ -50,6 +52,7 @@ export default function Shell({ storageError, problem }: { storageError: boolean
     trash: 'activities',
     queue: 'activities',
     reports: 'analytics',
+    'import-csv': 'analytics',
     lookup: 'labels',
     backup: 'settings',
     migration: 'settings',
@@ -170,6 +173,17 @@ export default function Shell({ storageError, problem }: { storageError: boolean
         <main id="content" tabIndex={-1}>
           <div className="between page-heading">
             <h1>{titles[route.name] || 'Page unavailable'}</h1>
+            {(route.name === 'analytics' || route.name === 'reports') && (
+              <div className="row no-print csv-actions">
+                <a className="button" download href={apiUrl('reports/cultivation?format=csv')}
+                  title="Download activities for all dates, without filters">
+                  <Download />Export all CSV
+                </a>
+                <a className="button primary" href="#import-csv">
+                  <Upload />Import CSV
+                </a>
+              </div>
+            )}
             {route.name === 'home' && (
               <span className="muted">
                 {new Date().toLocaleDateString('en-GB', {

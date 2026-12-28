@@ -58,6 +58,7 @@ export default function Tools() {
         <section className="stack panel">
           <h2>Data utilities</h2>
           <a href="#migration">Import legacy browser data</a>
+          <a href="#import-csv">Import CSV</a>
           <a href="#analytics">Export CSV, JSON or PDF</a>
           <a href="#backup">Backup and restore</a>
           <a href="#labels">Label configuration</a>

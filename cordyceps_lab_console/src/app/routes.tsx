@@ -9,6 +9,7 @@ const Activities = lazy(() => import('../features/activities/Activities'))
 const Log = lazy(() => import('../features/activities/Log'))
 const Migration = lazy(() => import('../features/activities/Migration'))
 const Analytics = lazy(() => import('../features/analytics/Analytics'))
+const ImportCsv = lazy(() => import('../features/analytics/ImportCsv'))
 const Environment = lazy(() => import('../features/environment/Environment'))
 const Tools = lazy(() => import('../features/tools/Tools'))
 const Settings = lazy(() => import('../features/settings/Settings'))
@@ -34,6 +35,7 @@ export const titles: Record<string, string> = {
   environment: 'Environment',
   analytics: 'Analytics',
   reports: 'Analytics',
+  'import-csv': 'Import CSV',
   equipment: 'Equipment',
   labels: 'Labels',
   lookup: 'QR lookup',
@@ -103,6 +105,8 @@ export function Screen({ current, name, id, params }: Route) {
       case 'analytics':
       case 'reports':
         return <Analytics />
+      case 'import-csv':
+        return <ImportCsv />
       case 'environment':
         return <Environment />
       case 'tools':

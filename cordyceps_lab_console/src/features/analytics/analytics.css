@@ -50,3 +50,7 @@
   .report-bars .report-bar { display:grid!important }
   .report-bars .bar-rail { print-color-adjust:exact }
 }
+@media (max-width: 390px) {
+  .report-downloads .button { padding-inline: 8px }
+  .report-downloads .button svg { display: none }
+}

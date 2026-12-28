@@ -110,9 +110,12 @@ export default function Analytics() {
         <button onClick={() => setFilters({ ...initial, period: 'all' })}>Show all dates and clear filters</button>
       </div> : <>
         <div className="between">
-          <h2>{reportViews[view]}</h2>
+          <div className="row">
+            <h2>{reportViews[view]}</h2>
+            <small className="muted">{report.total.toLocaleString('en-IN')} matching {report.total === 1 ? 'record' : 'records'}</small>
+          </div>
           <div className="row report-downloads">
-            <a className="button" download href={apiUrl(base + '&format=csv')}><Download />CSV</a>
+            <a className="button" download title="Download all matching records with current filters" href={apiUrl(base + '&format=csv')}><Download />Export CSV</a>
             <a className="button" download href={apiUrl(base + '&format=export')}><Download />JSON</a>
             <a className="button" href={apiUrl(base + '&format=print')} rel="noopener" target="_blank"><Printer />Print / PDF</a>
           </div>

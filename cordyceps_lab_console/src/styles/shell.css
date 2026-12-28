@@ -367,3 +367,11 @@ kbd {
     left: 100px;
   }
 }
+@media (max-width: 440px) {
+  .csv-actions .button {
+    padding-inline: 9px;
+  }
+  .csv-actions svg {
+    display: none;
+  }
+}
