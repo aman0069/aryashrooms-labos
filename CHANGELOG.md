@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.1.0] — Cultivation report import and export
+
+- Download the complete 22-column CSV or export the current Analytics filters across every page.
+- Preview and confirm compatible reports in one transaction, with duplicate detection, conflict checks, historical sensor snapshots and audit attribution.
+- Use the existing database schema. Before importing, read the [CSV transfer guide](docs/CSV.md) and back up the target installation.
+
 ## [2.0.0] — AryaShrooms LabOS
 
 ### Upgrade notes

@@ -1,5 +1,9 @@
 # Data migration and recovery
 
+## Moving activity records by CSV
+
+For a transfer of activity history only, export the original cultivation report for all dates. Back up both installations, then use **Analytics → Import CSV** on the destination. Review the [CSV transfer limits](CSV.md) first. For full records, attachments, printed QR tokens and settings use the database procedure below.
+
 ## Moving from the original repository
 
 Home Assistant uses the repository URL to identify an add-on source. The original `aman0069/mushroom-logbook` and the new `aman0069/aryashrooms-labos` have separate data directories even though both use the slug `cordyceps_lab_console`. A new install starts empty. It cannot read the original installation’s database or add-on settings automatically.

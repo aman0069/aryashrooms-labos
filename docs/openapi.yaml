@@ -1,5 +1,5 @@
 openapi: 3.1.0
-info: {title: AryaShrooms LabOS, version: 2.0.0, description: 'Internal add-on API. Home Assistant Ingress authenticates
+info: {title: AryaShrooms LabOS, version: 2.1.0, description: 'Internal add-on API. Home Assistant Ingress authenticates
     the session upstream. Resolve the relative server against the active Ingress page. Do not expose Express directly.
     See API.md for retry, validation and recovery requirements.'}
 servers:
@@ -495,6 +495,42 @@ paths:
             text/html:
               schema: {type: string}
         default: {$ref: '#/components/responses/Failure'}
+  /reports/cultivation/import/preview:
+    post:
+      summary: Preview a cultivation report without saving changes
+      parameters:
+      - {$ref: '#/components/parameters/importActor'}
+      requestBody: {$ref: '#/components/requestBodies/CultivationCsv'}
+      responses:
+        '200':
+          description: Proposed additions with a single-use token valid for ten minutes
+          content:
+            application/json:
+              schema:
+                allOf:
+                - {$ref: '#/components/schemas/CsvSummary'}
+                - type: object
+                  required: [token]
+                  properties:
+                    token: {type: string, format: uuid}
+        default: {$ref: '#/components/responses/Failure'}
+  /reports/cultivation/import/confirm:
+    post:
+      summary: Recheck and import the exact previewed file in one transaction
+      parameters:
+      - {$ref: '#/components/parameters/importActor'}
+      - name: X-Import-Token
+        in: header
+        required: true
+        schema: {type: string, format: uuid}
+      requestBody: {$ref: '#/components/requestBodies/CultivationCsv'}
+      responses:
+        '200':
+          description: Committed rows and skipped duplicates
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CsvSummary'}
+        default: {$ref: '#/components/responses/Failure'}
   /workspace:
     get:
       summary: Read shared profile, equipment, tasks and versions
@@ -697,7 +733,39 @@ paths:
                   rollbackId: {type: string}
         default: {$ref: '#/components/responses/Failure'}
 components:
+  requestBodies:
+    CultivationCsv:
+      description: UTF-8 cultivation-report.csv with 22 columns, up to 5000 activity rows and 16 MiB. See CSV.md.
+      required: true
+      content:
+        text/csv:
+          schema: {type: string}
   schemas:
+    CsvSummary:
+      type: object
+      required: [total, added, duplicates, trashed, batches, jars, flaskLinks, snapshots, sample]
+      properties:
+        total: {type: integer, minimum: 1, maximum: 5000}
+        added: {type: integer, minimum: 0, description: Proposed or committed new activities}
+        duplicates: {type: integer, minimum: 0, description: Skipped rows including Trash}
+        trashed: {type: integer, minimum: 0}
+        batches: {type: integer, minimum: 0, description: New batches}
+        jars: {type: integer, minimum: 0, description: New individual jar references}
+        flaskLinks: {type: integer, minimum: 0}
+        snapshots: {type: integer, minimum: 0}
+        sample:
+          type: array
+          maxItems: 5
+          items:
+            type: object
+            required: [row, id, process, activityDateTime, batchCode, operator]
+            properties:
+              row: {type: integer, minimum: 2}
+              id: {type: string}
+              process: {type: string}
+              activityDateTime: {type: string, format: date-time}
+              batchCode: {type: [string, 'null']}
+              operator: {type: [string, 'null']}
     Health:
       type: object
       required: [ok, status, database]
@@ -1209,6 +1277,11 @@ components:
         bytes: {type: integer}
         createdAt: {type: string, format: date-time}
   parameters:
+    importActor:
+      name: X-Import-Actor
+      in: header
+      description: Optional percent-encoded importing operator name. Maximum 120 characters after decoding.
+      schema: {type: string}
     id:
       name: id
       in: path

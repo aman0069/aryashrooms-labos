@@ -14,6 +14,12 @@ Check the repository URL first. Home Assistant assigns this repository a separat
 4. Use the batch timeline or Quick log. For a temporary outage, leave the loaded page open. Review Activities → Drafts & queue after reconnecting. Access to the add-on itself requires Home Assistant.
 5. In Labels, choose the record and layout. Scan new QR values using a scanner that enters text, or paste them into QR lookup. Old scan links can also be pasted. Choose no margins and actual size on compatible thermal printers. Test one physical label first.
 
+## Cultivation reports
+
+Choose **Analytics → Export all CSV** for all saved activity dates or **Export CSV** for the filtered report. To load a `cultivation-report.csv` file, back up this installation first. Choose **Analytics → Import CSV**, select the file, then **Preview import**. Check the count and sample, confirm within ten minutes and choose **View all activities**. If a transfer is interrupted, preview the same file again to see what was saved.
+
+Each upload can contain up to 5,000 activities and 16 MiB. Matching activity IDs and Trash records are skipped. Existing IDs with conflicting data block the import. Save a full database backup to protect photos, settings, printed QR tokens and complete history. [CSV format and recovery limits](https://github.com/aman0069/aryashrooms-labos/blob/main/docs/CSV.md)
+
 ## Backup and restore
 
 Use Settings → Data and backup → Backup and restore. Download verified snapshots to protected storage. They include in-database photographs, records, audit history and shared settings. Keep Home Assistant backups for configuration and external files. The application does not automatically discard snapshots.

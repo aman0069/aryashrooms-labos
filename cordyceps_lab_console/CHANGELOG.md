@@ -1,3 +1,7 @@
+# 2.1.0 · Cultivation reports
+
+Use **Analytics → Export all CSV** to download a complete report or **Export CSV** to apply current filters. Choose **Import CSV** to preview a report, review duplicates and confirm the new entries. Back up the destination first. Photos, original QR tokens and previous edit history require a full backup. No schema change is needed.
+
 # 2.0.0 · AryaShrooms LabOS
 
 **Before updating**, finish pending submissions on each device. Stop the add-on, take a Home Assistant backup including its data and options and keep a protected copy off the device. Retain all original browser profiles. A different repository URL creates a separate installation. Keep the original add-on and its data until migration has been verified.

@@ -16,6 +16,7 @@ The add-on runs one Express process against SQLite on local disk. The Docker ima
 |server/records.ts and corrections.ts|Paged lists, individual details and media, scans, versioned edits, Trash, restore and audit|
 |server/workspace.ts, home-assistant.ts and sensors.ts|Shared preferences, equipment and tasks, Home Assistant discovery and normalized measurements|
 |server/reporting.ts, cultivation-report.ts and report-*|Home aggregates, report pages, scoped metrics, printable reports and bounded export streams|
+|server/report-csv.ts, report-import.ts, import-plan.ts and import-write.ts|Shared CSV format, read-only preview, duplicate checks and transactional import of historical records|
 |server/storage.ts, migrate.ts, backups.ts and backup-worker.ts|Schema introspection, transactional migration, SQLite snapshot verification and recovery|
 
 The React shell owns the active operator, shared settings, current queue counts and refresh signal. Feature pages load on demand. Home and the submission queue are eager so that saving from a loaded form does not depend on fetching a queue module during a disconnection. Navigation and query parameters retain batch, jar, flask and equipment context. Search inputs debounce requests. Unmounted views cancel reads.
